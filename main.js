@@ -52,11 +52,23 @@ async function sendToDiscord(data) {
     .filter(([sub, stats]) => stats.clicks > 0)
     .sort(([sub1, stats1], [sub2, stats2]) => stats2.clicks - stats1.clicks)
     .slice(0, 10)
-    .map(([sub, stats], i) => ({
-      name: `${i+1}: ${sub} ${channelIds[sub] || ""}`,
-      value: `クリック数: ${stats.clicks}`,
-      inline: true,
-    }));
+    .map(([sub, stats], i) => {
+      let name;
+      if (sub.startsWith("kf")) {
+        name = `${sub} (駒場祭${2000 + parseInt(sub.slice(2)) - 51})`;
+      } else if (sub.startsWith("mf")) {
+        name = `${sub} (五月祭${2000 + parseInt(sub.slice(2)) - 73})`;
+      } else if (channelIds[sub]) {
+        name = `${sub} ${channelIds[sub]}`;
+      } else {
+        name = sub;
+      }
+      return {
+        name: `${i + 1}: ${name}`,
+        value: `クリック数: ${stats.clicks}`,
+        inline: true,
+      };
+    });
 
   await webhook.send({
     embeds: [{
